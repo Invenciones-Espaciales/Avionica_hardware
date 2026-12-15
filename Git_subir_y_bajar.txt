@@ -1,0 +1,163 @@
+﻿==============================================================
+ GIT - SUBIR Y BAJAR EL HARDWARE DE AVIÓNICA
+ Repo: https://github.com/Invenciones-Espaciales/Avionica_hardware.git
+ Rama: main
+==============================================================
+
+Abrir la terminal: click derecho DENTRO de la carpeta del proyecto
+-> "Open Git Bash here". Para pegar en Git Bash: Shift + Insert.
+
+
+--------------------------------------------------------------
+ RESUMEN (lo de todos los días)
+--------------------------------------------------------------
+
+ANTES de abrir KiCad (bajar):
+
+    git pull
+
+AL TERMINAR, con todo guardado y KiCad cerrado (subir):
+
+    git add .
+    git commit -m "Qué cambié"
+    git push
+
+
+--------------------------------------------------------------
+ A) PC NUEVA: CONFIGURAR GIT (una vez por computadora)
+--------------------------------------------------------------
+
+Instalar Git: https://git-scm.com/downloads
+Después, en Git Bash:
+
+    git config --global user.name "Matías"
+    git config --global user.email "EL_MAIL_DE_MI_CUENTA_DE_GITHUB"
+    git config --global pull.rebase false
+
+La primera vez que haga push se abre el navegador para iniciar
+sesión en GitHub. La contraseña de GitHub NO sirve en la terminal.
+
+
+--------------------------------------------------------------
+ B) PC NUEVA: BAJAR EL PROYECTO POR PRIMERA VEZ
+--------------------------------------------------------------
+
+Abrir Git Bash en la carpeta donde quiero que quede el proyecto:
+
+    git clone https://github.com/Invenciones-Espaciales/Avionica_hardware.git
+    cd Avionica_hardware
+
+Ya queda enlazado: NO hace falta git init ni git remote.
+Desde ahí, usar el RESUMEN de arriba.
+
+
+--------------------------------------------------------------
+ C) ENLAZAR UNA CARPETA QUE YA EXISTE (una sola vez)
+--------------------------------------------------------------
+
+Para la carpeta original, donde solo hice "git init".
+Antes: hacer una copia de la carpeta y completar el paso A.
+
+1. Enlazar con GitHub y verificar (tiene que mostrar la URL 2 veces):
+
+    git remote add origin https://github.com/Invenciones-Espaciales/Avionica_hardware.git
+    git remote -v
+
+2. Bajar lo que ya está en GitHub:
+
+    git pull origin main
+
+3. Usar la rama main:
+
+    git branch -M main
+
+4. Crear el .gitignore (archivos de KiCad que no hay que subir).
+   Es una sola línea, pegarla entera en Git Bash:
+
+    printf '%s\n' '*-backups/' '*.kicad_prl' '*.lck' '*.bak' '*-bak' '_autosave-*' 'fp-info-cache' '~$*' 'Thumbs.db' '.DS_Store' > .gitignore
+
+5. Preparar los archivos y REVISAR la lista antes de seguir:
+
+    git add .
+    git status
+
+6. Guardar y subir:
+
+    git commit -m "Agrego hardware de aviónica"
+    git push -u origin main
+
+Las próximas veces alcanza con "git push".
+
+
+--------------------------------------------------------------
+ D) VERIFICAR QUE SUBIÓ
+--------------------------------------------------------------
+
+    git status
+
+Tiene que decir:
+    Your branch is up to date with 'origin/main'.
+    nothing to commit, working tree clean
+
+Y los archivos se tienen que ver en:
+https://github.com/Invenciones-Espaciales/Avionica_hardware
+
+
+--------------------------------------------------------------
+ E) ERRORES COMUNES
+--------------------------------------------------------------
+
+"remote origin already exists"
+    Ya había un enlace. Corregir la URL:
+        git remote set-url origin https://github.com/Invenciones-Espaciales/Avionica_hardware.git
+
+"untracked working tree files would be overwritten by merge"
+    En mi carpeta hay un archivo con el mismo nombre que uno de GitHub.
+    Mover el mío a otro lado y repetir:
+        git pull origin main
+
+"refusing to merge unrelated histories"
+    Hice un commit antes de bajar lo de GitHub. Por única vez:
+        git pull origin main --allow-unrelated-histories --no-edit
+
+"rejected ... fetch first"
+    Hay cambios en GitHub que no tengo. Bajar y volver a subir:
+        git pull --no-edit
+        git push
+    NO usar "git push --force": borra el trabajo de los demás.
+
+"Your local changes would be overwritten by merge"
+    Tengo cambios sin commit. Guardarlos y después bajar:
+        git add .
+        git commit -m "Mis cambios"
+        git pull --no-edit
+
+"CONFLICT"
+    El mismo archivo cambió en dos lugares. Los archivos de KiCad no
+    se mezclan a mano: elegir UNA versión completa de cada archivo.
+        Quedarme con la MÍA:          git checkout --ours "archivo.kicad_pcb"
+        Quedarme con la de GITHUB:    git checkout --theirs "archivo.kicad_pcb"
+    Después:
+        git add .
+        git commit -m "Resuelvo conflicto"
+        git push
+    Para cancelar y volver a como estaba antes del pull:
+        git merge --abort
+
+"Permission denied" o "403"
+    La cuenta no tiene permiso de escritura, o la PC tiene guardada
+    la sesión de otra persona. Pedir acceso a un admin de la
+    organización, o borrar la sesión guardada (ver F).
+
+
+--------------------------------------------------------------
+ F) REGLAS
+--------------------------------------------------------------
+
+- Siempre git pull ANTES de abrir KiCad.
+- Una sola persona por vez edita cada esquemático o PCB. Avisar al equipo.
+- Lo que no tiene push no existe en las otras computadoras.
+- GitHub rechaza archivos de más de 100 MB.
+- En una PC compartida, al terminar borrar mi sesión (Windows):
+  Administrador de credenciales -> Credenciales de Windows
+  -> git:https://github.com -> Quitar
